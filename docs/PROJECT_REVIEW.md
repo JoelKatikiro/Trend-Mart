@@ -4,7 +4,7 @@
 **Project:** Trend Mart — E-commerce Online Platform  
 **Stack:** HTML, CSS, JavaScript, Java Servlets, JDBC, MySQL, Maven, Apache Tomcat.
 
-Trend Mart is a responsive online storefront prototype. Visitors can browse products, search/filter categories, add products to a cart, adjust quantities and see a subtotal.
+Trend Mart is a responsive online storefront prototype. Visitors can browse products, search/filter the database categories (Clothing, Shoes, Accessories and Home), add products to a browser-side cart, adjust quantities and see a subtotal. The Java deployment loads catalogue data from the Product Servlet; the GitHub Pages deployment uses sample products.
 
 ## Objectives
 1. Build a responsive storefront.
@@ -36,8 +36,15 @@ Configure TRENDMART_DB_URL, TRENDMART_DB_USER, and TRENDMART_DB_PASSWORD as envi
 - Feedback through cart count, add-to-cart message, subtotal and empty-search state.
 - Accessibility basics through semantic sections, form labels, button names, alt text and reduced-motion support.
 
+## Code quality and testing
+- Java code is separated into controller, DAO, model and utility packages.
+- JDBC queries use PreparedStatement and try-with-resources.
+- Product data is returned through a JSON API.
+- JUnit 5 tests cover the Product model.
+- GitHub Actions runs `mvn clean verify` for automated build and test checks.
+
 ## Limitations and future work
-The cart uses browser localStorage. Checkout does not create orders and no payment is processed. User login is not implemented. Customer authentication, database-backed cart, order creation, inventory transactions, payment gateway and admin dashboard are future work.
+The cart uses browser localStorage. API/database failures on the Java deployment are shown to the user rather than silently replaced with sample catalogue data. Checkout does not create orders and no payment is processed. User login is not implemented. Customer authentication, database-backed cart, order creation, inventory transactions, payment gateway and admin dashboard are future work.
 
 ## Suggested group split
 1. UI design and responsive CSS.
