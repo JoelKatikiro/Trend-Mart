@@ -1,22 +1,31 @@
-TREND MART — QUICK REVIEW DEMO
+TREND MART — REVIEW DEMONSTRATION CHECKLIST
 
 BEFORE THE REVIEW
-1. Run `mvn clean verify` and confirm the GitHub Actions Java CI workflow is green.
-2. Execute `database/schema.sql` in MySQL and confirm the sample products are present.
-3. Configure TRENDMART_DB_URL, TRENDMART_DB_USER and TRENDMART_DB_PASSWORD.
-4. Deploy `target/trend-mart.war` to Tomcat and confirm the application starts.
+1. Install JDK 17+, Maven 3.9+, MySQL 8+ and Tomcat 10.1+.
+2. For a fresh database, run database/schema.sql. For an existing Review 1 database, run database/migrations/001_add_customer_role.sql once instead.
+3. Create a dedicated MySQL application account and grant it access to trend_mart.
+4. Set TRENDMART_DB_URL, TRENDMART_DB_USER and TRENDMART_DB_PASSWORD in the Tomcat process environment.
+5. Run mvn clean verify and confirm the Java CI workflow is green.
+6. Deploy target/trend-mart.war to Tomcat and open /trend-mart/.
 
 LIVE DEMONSTRATION
 1. Explain the stack and repository folder structure.
-2. Open database/schema.sql and explain primary keys, foreign keys and relationships.
-3. Show the products table in MySQL Workbench.
-4. Open `/trend-mart/api/products` and show the JSON response.
-5. Explain: browser -> ProductServlet -> ProductDAO -> JDBC -> MySQL -> JSON.
-6. Demonstrate product browsing, search, category filters, add to bag, quantity changes and subtotal.
-7. Resize the browser to mobile width and demonstrate the responsive navigation and product grid.
-8. Show the JUnit test and GitHub Actions result.
-9. Ask each team member to explain their own contribution.
+2. Open database/schema.sql and docs/DATABASE_ERD.md; explain primary keys, foreign keys and relationships.
+3. Show the products table and sample catalogue records in MySQL Workbench.
+4. Open /trend-mart/api/products and show the JSON response.
+5. Explain the request flow: browser -> SecurityFilter -> Servlet -> Service -> Repository/DAO -> HikariCP/JDBC -> MySQL -> JSON.
+6. Register a customer account and sign in; show the current session.
+7. Browse products, search, filter, add items to the browser cart and change quantities.
+8. Place an order; show the order response and order history. Explain that the server obtains prices and stock from MySQL and uses a transaction with row locking.
+9. Explain that only an administrator can use product CRUD and low-stock inventory endpoints. If prepared, demonstrate using an account promoted to ADMIN in MySQL.
+10. Resize the browser to mobile width and demonstrate responsive layout/navigation.
+11. Show representative JUnit tests and the successful GitHub Actions workflow.
+12. Each team member should explain their actual contribution and be ready to answer questions.
 
 SCOPE TO STATE CLEARLY
-Login, database-backed cart, order creation, checkout and payment processing are not implemented yet.
-GitHub Pages is a static demo using sample products; use the Tomcat deployment for the Java/MySQL demonstration.
+- Implemented: customer registration/login/session, role-protected product CRUD, inventory low-stock reporting, server-validated transactional order placement, order history, pooled JDBC access, JSON API and automated unit/service-flow tests.
+- The browser cart is stored in localStorage; its contents are submitted to the server during checkout. The cart itself is not persisted as a database cart before checkout.
+- Checkout creates an order with PENDING status. No payment gateway or payment processing is implemented.
+- There is no graphical administrator dashboard; admin catalogue and inventory actions are exposed through protected API endpoints.
+- The automated checkout-flow test uses in-memory repository fakes. It is not a live MySQL/Tomcat integration test. A live deployment check should be performed before claiming end-to-end production readiness.
+- GitHub Pages is a static demo using sample products. Use the Tomcat deployment to demonstrate the Java/MySQL backend.

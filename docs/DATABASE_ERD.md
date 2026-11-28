@@ -13,6 +13,7 @@ erDiagram
         varchar email UK
         varchar password_hash
         varchar address
+        varchar role
         timestamp created_at
     }
     CATEGORIES {

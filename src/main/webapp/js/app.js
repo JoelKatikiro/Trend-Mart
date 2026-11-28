@@ -29,7 +29,15 @@ function renderProducts(){
   const price=document.createElement("span");price.className="product-price";price.textContent=money(p.price);top.append(details,price);info.append(top);card.append(visual,info);grid.append(card);
  });
 }
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const item=cart.find(x=>x.id===id);if(item)item.quantity++;else cart.push({id,quantity:1});saveCart();notify(`${p.name} added to your bag`)}
+// The bag cannot hold more units than the database says are in stock (the server checks again at checkout).
+function stockLimitMessage(p){return p.stock===0?`${p.name} is sold out`:`Only ${p.stock} of ${p.name} in stock`}
+function addToCart(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const item=cart.find(x=>x.id===id);
+ if(typeof p.stock==="number"&&(item?item.quantity:0)>=p.stock){notify(stockLimitMessage(p));return}
+ if(item)item.quantity++;else cart.push({id,quantity:1});
+ saveCart();notify(`${p.name} added to your bag`)
+}
 function renderCart(){
  const count=cart.reduce((s,x)=>s+x.quantity,0);$("cart-count").textContent=count;$("drawer-count").textContent=`(${count})`;
  const box=$("cart-items");box.replaceChildren();let subtotal=0;
@@ -43,12 +51,17 @@ function renderCart(){
  });
  $("cart-subtotal").textContent=money(subtotal);
 }
-function changeQty(id,delta){const item=cart.find(x=>x.id===id);if(!item)return;item.quantity+=delta;if(item.quantity<1)cart=cart.filter(x=>x.id!==id);saveCart()}
+function changeQty(id,delta){
+ const item=cart.find(x=>x.id===id);if(!item)return;
+ const p=products.find(x=>x.id===id);
+ if(delta>0&&p&&typeof p.stock==="number"&&item.quantity>=p.stock){notify(stockLimitMessage(p));return}
+ item.quantity+=delta;if(item.quantity<1)cart=cart.filter(x=>x.id!==id);saveCart()
+}
 function openCart(){$("cart").classList.add("open");$("cart").setAttribute("aria-hidden","false");$("cart-backdrop").hidden=false;$("cart-close").focus()}
 function closeCart(){$("cart").classList.remove("open");$("cart").setAttribute("aria-hidden","true");$("cart-backdrop").hidden=true;$("cart-open").focus()}
 document.querySelectorAll("[data-category]").forEach(btn=>btn.addEventListener("click",()=>{category=btn.dataset.category;document.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b===btn));renderProducts()}));
 $("search").addEventListener("input",renderProducts);$("cart-open").addEventListener("click",openCart);$("cart-close").addEventListener("click",closeCart);$("cart-backdrop").addEventListener("click",closeCart);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cart").classList.contains("open"))closeCart()});
-$("checkout-button").addEventListener("click",()=>{$("checkout-message").textContent=cart.length?"This is a demo only — checkout and payment are not connected.":"Add an item to your bag before continuing."});
+$("checkout-button").addEventListener("click",checkout);
 $("newsletter-form").addEventListener("submit",e=>{e.preventDefault();$("newsletter-message").textContent="Thanks! Newsletter signup is a demo and your address was not saved.";e.target.reset()});
 $("menu-toggle")?.addEventListener("click",()=>{const expanded=$("menu-toggle").getAttribute("aria-expanded")==="true";$("menu-toggle").setAttribute("aria-expanded",String(!expanded));$("nav-links").classList.toggle("open",!expanded)});
 document.querySelectorAll("#nav-links a").forEach(link=>link.addEventListener("click",()=>{$("nav-links").classList.remove("open");$("menu-toggle")?.setAttribute("aria-expanded","false")}));
@@ -59,7 +72,7 @@ async function loadProducts(){
   if(!response.ok)throw new Error(`Product API returned HTTP ${response.status}`);
   const data=await response.json();
   if(!Array.isArray(data))throw new Error("Unexpected product API response");
-  products=data.map(p=>({id:Number(p.id),name:String(p.name),category:p.category||"Other",price:Number(p.price),image:p.image||"",tag:"From the catalogue"}));
+  products=data.map(p=>({id:Number(p.id),name:String(p.name),category:p.category||"Other",price:Number(p.price),image:p.image||"",stock:Number(p.stock),tag:Number(p.stock)===0?"Sold out":Number(p.stock)<=5?"Low stock":"In stock"}));
   status.hidden=true;status.textContent="";
  }catch(error){
   // GitHub Pages is a static host; use sample products there only.
@@ -72,5 +85,78 @@ async function loadProducts(){
  }
  renderProducts();renderCart();
 }
-$("year").textContent=new Date().getFullYear();loadProducts();
+/* ---- Backend integration: accounts and checkout -------------------------------------------- */
+let currentUser=null;
+
+// Every request carries X-Requested-With. The server rejects POST/PUT/DELETE without it, which blocks
+// cross-site request forgery (a form on another website cannot add this header).
+async function api(path,{method="GET",body}={}){
+ const headers={Accept:"application/json","X-Requested-With":"fetch"};
+ if(body)headers["Content-Type"]="application/json";
+ const response=await fetch(path,{method,credentials:"same-origin",headers,body:body?JSON.stringify(body):undefined});
+ const text=await response.text();
+ let data=null;
+ if(text){try{data=JSON.parse(text)}catch{data=null}}
+ if(!response.ok)throw new Error((data&&data.error)||`Request failed (HTTP ${response.status})`);
+ return data;
+}
+async function refreshUser(){
+ try{currentUser=(await api("api/auth/me")).user}catch{currentUser=null}
+ const button=$("auth-open");
+ button.textContent=currentUser?`${currentUser.fullName.split(" ")[0]} · Sign out`:"Sign in";
+ button.setAttribute("aria-label",currentUser?`Signed in as ${currentUser.label}. Sign out`:"Sign in or create an account");
+}
+function openAuth(message=""){
+ $("auth-message").textContent=message;
+ if($("cart").classList.contains("open"))closeCart();
+ if(!$("auth-dialog").open)$("auth-dialog").showModal();
+}
+function closeAuth(){$("auth-dialog").close()}
+function showAuthForm(which){
+ $("login-form").hidden=which!=="login";$("register-form").hidden=which!=="register";
+ $("auth-title").textContent=which==="login"?"Welcome back":"Create your account";$("auth-message").textContent="";
+}
+$("auth-open").addEventListener("click",async()=>{
+ if(!currentUser){showAuthForm("login");openAuth();return}
+ try{await api("api/auth/logout",{method:"POST"})}catch(error){console.error(error)}
+ await refreshUser();notify("You have been signed out");
+});
+$("auth-close").addEventListener("click",closeAuth);
+$("show-register").addEventListener("click",()=>showAuthForm("register"));
+$("show-login").addEventListener("click",()=>showAuthForm("login"));
+$("login-form").addEventListener("submit",async e=>{
+ e.preventDefault();const form=new FormData(e.target);
+ try{
+  await api("api/auth/login",{method:"POST",body:{email:form.get("email"),password:form.get("password")}});
+  e.target.reset();await refreshUser();closeAuth();notify("Welcome back!");
+ }catch(error){$("auth-message").textContent=error.message}
+});
+$("register-form").addEventListener("submit",async e=>{
+ e.preventDefault();const form=new FormData(e.target);
+ try{
+  await api("api/auth/register",{method:"POST",body:{fullName:form.get("fullName"),email:form.get("email"),password:form.get("password"),address:form.get("address")}});
+  await api("api/auth/login",{method:"POST",body:{email:form.get("email"),password:form.get("password")}});
+  e.target.reset();await refreshUser();closeAuth();notify("Account created — you are signed in");
+ }catch(error){$("auth-message").textContent=error.message}
+});
+
+// Checkout sends only product ids and quantities. The server looks up the real prices, checks stock and
+// saves the order and the stock reduction in one database transaction.
+async function checkout(){
+ const message=$("checkout-message"),button=$("checkout-button");
+ if(!cart.length){message.textContent="Add an item to your bag before continuing.";return}
+ if(!currentUser){message.textContent="Please sign in to place your order.";showAuthForm("login");openAuth("Sign in to place your order.");return}
+ button.disabled=true;message.textContent="Placing your order…";
+ try{
+  const order=await api("api/orders",{method:"POST",body:{items:cart.map(x=>({productId:x.id,quantity:x.quantity}))}});
+  cart=[];saveCart();
+  message.textContent=`Order #${order.id} placed — total ${money(order.total)}. Payment is not connected yet, so it is saved as pending.`;
+  await loadProducts(); // refresh the stock levels shown in the shop
+ }catch(error){
+  message.textContent=error.message;
+  if(/sign in/i.test(error.message)){await refreshUser();showAuthForm("login");openAuth(error.message)}
+ }finally{button.disabled=false}
+}
+
+$("year").textContent=new Date().getFullYear();loadProducts();refreshUser();
 // GitHub Pages falls back to demo products because it cannot run Java Servlets or MySQL.
