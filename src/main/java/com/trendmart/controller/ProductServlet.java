@@ -28,7 +28,7 @@ public class ProductServlet extends HttpServlet {
       resp.getWriter().write("{\"error\":\"Unable to load products. Check database configuration.\"}");
     }
   }
-  private static String quote(String s) {
+  static String quote(String s) {
     if(s==null) return "null"; StringBuilder b=new StringBuilder("\"");
     for(char c:s.toCharArray()) switch(c) {
       case '"' -> b.append("\\\""); case '\\' -> b.append("\\\\");
