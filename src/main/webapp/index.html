@@ -16,7 +16,10 @@
     <nav id="nav-links" class="nav-links" aria-label="Main navigation">
       <a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#newsletter">Get updates</a>
     </nav>
-    <button class="bag-button" id="cart-open" aria-label="Open shopping bag">Bag <span id="cart-count">0</span></button>
+    <div class="header-actions">
+      <button class="bag-button" id="auth-open" type="button" aria-label="Sign in or create an account">Sign in</button>
+      <button class="bag-button" id="cart-open" aria-label="Open shopping bag">Bag <span id="cart-count">0</span></button>
+    </div>
   </header>
   <main>
     <section class="hero">
@@ -59,8 +62,26 @@
   <div id="cart-backdrop" class="cart-backdrop" hidden></div>
   <aside id="cart" class="cart-drawer" aria-label="Shopping bag" aria-hidden="true">
     <div class="cart-header"><div><p class="eyebrow">Your picks</p><h2>Your bag <span id="drawer-count">(0)</span></h2></div><button id="cart-close" class="close-button" aria-label="Close shopping bag">×</button></div>
-    <div id="cart-items" class="cart-items"></div><div class="cart-footer"><div class="subtotal"><span>Subtotal</span><strong id="cart-subtotal">₹0</strong></div><button id="checkout-button" class="primary-button checkout-button">Continue to checkout ↗</button><p id="checkout-message" class="form-message">Demo storefront: checkout is not connected.</p></div>
+    <div id="cart-items" class="cart-items"></div><div class="cart-footer"><div class="subtotal"><span>Subtotal</span><strong id="cart-subtotal">₹0</strong></div><button id="checkout-button" class="primary-button checkout-button">Continue to checkout ↗</button><p id="checkout-message" class="form-message" aria-live="polite">Sign in to place your order. Payment is not connected yet.</p></div>
   </aside>
+  <dialog id="auth-dialog" class="auth-dialog" aria-labelledby="auth-title">
+    <div class="auth-header"><h2 id="auth-title">Welcome back</h2><button id="auth-close" class="close-button" type="button" aria-label="Close sign in">×</button></div>
+    <form id="login-form" class="auth-form">
+      <label for="login-email">E-mail</label><input id="login-email" name="email" type="email" autocomplete="email" required>
+      <label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      <button class="primary-button" type="submit">Sign in ↗</button>
+      <p class="auth-switch">New here? <button id="show-register" class="link-button" type="button">Create an account</button></p>
+    </form>
+    <form id="register-form" class="auth-form" hidden>
+      <label for="register-name">Full name</label><input id="register-name" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="100" required>
+      <label for="register-email">E-mail</label><input id="register-email" name="email" type="email" autocomplete="email" required>
+      <label for="register-password">Password <small>(8+ characters, a letter and a number)</small></label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="register-address">Delivery address <small>(optional)</small></label><input id="register-address" name="address" type="text" autocomplete="street-address" maxlength="255">
+      <button class="primary-button" type="submit">Create account ↗</button>
+      <p class="auth-switch">Already registered? <button id="show-login" class="link-button" type="button">Sign in</button></p>
+    </form>
+    <p id="auth-message" class="form-message" role="alert"></p>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
