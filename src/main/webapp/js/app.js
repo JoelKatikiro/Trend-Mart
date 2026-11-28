@@ -50,7 +50,8 @@ document.querySelectorAll("[data-category]").forEach(btn=>btn.addEventListener("
 $("search").addEventListener("input",renderProducts);$("cart-open").addEventListener("click",openCart);$("cart-close").addEventListener("click",closeCart);$("cart-backdrop").addEventListener("click",closeCart);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cart").classList.contains("open"))closeCart()});
 $("checkout-button").addEventListener("click",()=>{$("checkout-message").textContent=cart.length?"This is a demo only — checkout and payment are not connected.":"Add an item to your bag before continuing."});
 $("newsletter-form").addEventListener("submit",e=>{e.preventDefault();$("newsletter-message").textContent="Thanks! Newsletter signup is a demo and your address was not saved.";e.target.reset()});
-$("menu-toggle")?.addEventListener("click",()=>{$("nav-links").classList.toggle("open")});
+$("menu-toggle")?.addEventListener("click",()=>{const expanded=$("menu-toggle").getAttribute("aria-expanded")==="true";$("menu-toggle").setAttribute("aria-expanded",String(!expanded));$("nav-links").classList.toggle("open",!expanded)});
+document.querySelectorAll("#nav-links a").forEach(link=>link.addEventListener("click",()=>{$("nav-links").classList.remove("open");$("menu-toggle")?.setAttribute("aria-expanded","false")}));
 async function loadProducts(){
  const status=$("load-status");
  try{
