@@ -18,7 +18,8 @@ The Pages demo uses sample product data because GitHub Pages is a static host an
 - `database/schema.sql` — MySQL schema and sample products.
 - `pom.xml` — Maven build configuration.
 - `docs/PROJECT_REVIEW.md` — project overview and presentation notes.
-- `docs/DEMO_STEPS.txt` — short demonstration checklist.
+- `docs/DATABASE_ERD.md` — database relationship diagram and explanation.
+- `docs/DEMO_STEPS.txt` — setup and live demonstration checklist.
 
 ## Run the Java application
 1. Install JDK 17+, Maven, MySQL 8+, and Tomcat 10.1+.
