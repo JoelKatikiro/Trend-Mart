@@ -1,12 +1,8 @@
 const demoProducts = [
- {id:1,name:"Everyday Carry Tote",category:"Style",price:899,image:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=700&q=80",tag:"Everyday"},
- {id:2,name:"Soft Form Ceramic Vase",category:"Home",price:1249,image:"https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=700&q=80",tag:"Bestseller"},
- {id:3,name:"Weekend Classic Sneakers",category:"Style",price:2499,image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80",tag:"Just in"},
- {id:4,name:"Desk Companion Lamp",category:"Home",price:1799,image:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80",tag:"Good light"},
- {id:5,name:"Wireless Sound Buds",category:"Tech",price:2199,image:"https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=700&q=80",tag:"On the go"},
- {id:6,name:"The Daily Shoulder Bag",category:"Style",price:1599,image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80",tag:"A favourite"},
- {id:7,name:"Little Moment Mug Set",category:"Home",price:749,image:"https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=700&q=80",tag:"Made for slow"},
- {id:8,name:"Pocket Speaker",category:"Tech",price:1999,image:"https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=700&q=80",tag:"Play it loud"}
+ {id:1,name:"Classic T-Shirt",category:"Clothing",price:499,image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80",tag:"Everyday"},
+ {id:2,name:"Urban Sneakers",category:"Shoes",price:1499,image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80",tag:"Popular"},
+ {id:3,name:"Everyday Backpack",category:"Accessories",price:899,image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80",tag:"Everyday"},
+ {id:4,name:"Minimal Wristwatch",category:"Accessories",price:1199,image:"https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=700&q=80",tag:"Classic"}
 ];
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);
@@ -55,6 +51,25 @@ $("search").addEventListener("input",renderProducts);$("cart-open").addEventList
 $("checkout-button").addEventListener("click",()=>{$("checkout-message").textContent=cart.length?"This is a demo only — checkout and payment are not connected.":"Add an item to your bag before continuing."});
 $("newsletter-form").addEventListener("submit",e=>{e.preventDefault();$("newsletter-message").textContent="Thanks! Newsletter signup is a demo and your address was not saved.";e.target.reset()});
 $("menu-toggle")?.addEventListener("click",()=>{$("nav-links").classList.toggle("open")});
-async function loadProducts(){try{const response=await fetch("api/products",{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("API unavailable");const data=await response.json();if(!Array.isArray(data))throw new Error("Unexpected API response");products=data.map(p=>({id:Number(p.id),name:String(p.name),category:p.category||"Other",price:Number(p.price),image:p.image||"",tag:"From the catalogue"}));}catch{products=demoProducts;}renderProducts();renderCart()}
+async function loadProducts(){
+ const status=$("load-status");
+ try{
+  const response=await fetch("api/products",{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error(`Product API returned HTTP ${response.status}`);
+  const data=await response.json();
+  if(!Array.isArray(data))throw new Error("Unexpected product API response");
+  products=data.map(p=>({id:Number(p.id),name:String(p.name),category:p.category||"Other",price:Number(p.price),image:p.image||"",tag:"From the catalogue"}));
+  status.hidden=true;status.textContent="";
+ }catch(error){
+  // GitHub Pages is a static host; use sample products there only.
+  if(location.hostname==="joelkatikiro.github.io"){
+   products=demoProducts;status.hidden=false;status.textContent="Demo mode: showing sample products. The Java API and MySQL database run separately.";
+  }else{
+   products=[];status.hidden=false;status.textContent="Could not load products from the database. Check the Tomcat deployment and MySQL connection.";
+   console.error("Trend Mart product loading failed:",error);
+  }
+ }
+ renderProducts();renderCart();
+}
 $("year").textContent=new Date().getFullYear();loadProducts();
 // GitHub Pages falls back to demo products because it cannot run Java Servlets or MySQL.
