@@ -1,9 +1,22 @@
 TREND MART — QUICK REVIEW DEMO
-1. Explain the stack and folder structure.
-2. Open database/schema.sql; explain primary and foreign keys.
-3. Run schema.sql in MySQL Workbench and show the products table.
-4. Explain: browser -> ProductServlet -> ProductDAO -> JDBC -> MySQL -> JSON.
-5. If deployed, open /trend-mart/api/products to show JSON.
-6. Demonstrate search, category filters, add to bag, quantity changes and subtotal.
-7. Resize browser to mobile width and show responsive navigation/product grid.
-8. Be honest: account login, real orders and payments are future work.
+
+BEFORE THE REVIEW
+1. Run `mvn clean verify` and confirm the GitHub Actions Java CI workflow is green.
+2. Execute `database/schema.sql` in MySQL and confirm the sample products are present.
+3. Configure TRENDMART_DB_URL, TRENDMART_DB_USER and TRENDMART_DB_PASSWORD.
+4. Deploy `target/trend-mart.war` to Tomcat and confirm the application starts.
+
+LIVE DEMONSTRATION
+1. Explain the stack and repository folder structure.
+2. Open database/schema.sql and explain primary keys, foreign keys and relationships.
+3. Show the products table in MySQL Workbench.
+4. Open `/trend-mart/api/products` and show the JSON response.
+5. Explain: browser -> ProductServlet -> ProductDAO -> JDBC -> MySQL -> JSON.
+6. Demonstrate product browsing, search, category filters, add to bag, quantity changes and subtotal.
+7. Resize the browser to mobile width and demonstrate the responsive navigation and product grid.
+8. Show the JUnit test and GitHub Actions result.
+9. Ask each team member to explain their own contribution.
+
+SCOPE TO STATE CLEARLY
+Login, database-backed cart, order creation, checkout and payment processing are not implemented yet.
+GitHub Pages is a static demo using sample products; use the Tomcat deployment for the Java/MySQL demonstration.
